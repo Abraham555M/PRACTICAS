@@ -1,0 +1,58 @@
+Cuentas bancarias 
+Cuentas corrientes: 
+- Depositan sin identificar su DNI:
+- Asociación del pago al cliente debe ser manual (montos fechas)
+- Billeteras digitales: Clientes pagan por billeteras (asociación manual con celular de referencia) 
+
+Tablas:
+payments_raw
+payments 
+payment_matches
+vouchers
+notifications
+audit_log
+(Entre otras tablas) 
+----------------------------------
+Requerimientos no funcionales:
+Rendimiento
+- Volumen esperado, 50k pagos/día inicialmente; escalar a 200k/día. (Ejemplo) 
+- Los pagos deben estar disponibles en la plataforma en <5 minutos.
+
+Integridad de datos
+- Escritura en transacciones ACID para DB relacional; backups diarios y WAL replication.
+- Cada pago se inserta/actualiza de forma atómica; operaciones de asignación son transaccionales.
+
+Trazabilidad y auditoría
+- Audit logs inmutables por cada acción (quién, qué, cuándo, por qué).
+- Historial de cambios en asociaciones (payment_matches).
+---------------------------------------
+
+Requerimientos funcionales:
+
+Tareas automáticas:
+Envío automático de correo al estudio de cobranzas responsable del portafolio/cliente con lista de pagos no identificados (detalle abajo).
+
+----------------------------------------------
+Módulo de Ingesta
+Módulo de Conciliación
+fingerprint, heurísticas y políticas de tolerancia.
+
+Módulo de Notificaciones
+Módulo de Documentos:
+- Generación de carta de no adeudo y registro.
+
+------------------------
+Automatizar:
+- Ingesta, normalización, deduplicación exacta, reglas de matching de alta confianza.
+- Notificaciones automáticas para nuevos no identificados.
+- OCR para vouchers y re-matching automático.
+- Generación automática de carta de no adeudo cuando la deuda queda en 0 tras asignación
+
+---------------------------------------------
+Implementar un sistema centralizado donde todos los pagos (bancos, billeteras) ingresen a una capa de ingestión que normaliza y consolida, seguido por un motor de reglas que intenta asociar automáticamente según DNI (Por ahora) con un confidence_score. Los pagos que no cumplen el umbral llegan a una bandeja de no identificados y se notifican automáticamente a los estudios de cobranzas (correo/ API ). Los estudios suben vouchers que son procesados (OCR + re-matching) y, tras confirmación, el pago se asigna al caso, actualiza saldos y genera la carta de no adeudo si procede. 
+
+
+
+
+
+
